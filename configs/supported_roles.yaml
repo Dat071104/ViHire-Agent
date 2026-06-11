@@ -1,0 +1,19 @@
+version: 1
+optimized_roles:
+  - id: business_analyst
+    display_name: Business Analyst
+    status: optimized
+  - id: data_analyst
+    display_name: Data Analyst
+    status: optimized
+  - id: ai_engineer
+    display_name: AI Engineer
+    status: optimized
+fallback_policy:
+  mode: manual_jd_mode
+  applies_to: unsupported_roles
+  block_session_creation: false
+  allow_manual_jd_entry: true
+  allow_jd_import: true
+  allow_ai_role_optimization: false
+  user_message: Role is outside optimized MVP scope. Continue in Manual JD Mode.

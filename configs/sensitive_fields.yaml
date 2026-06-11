@@ -1,0 +1,59 @@
+version: 1
+policy:
+  scoring_use_allowed: false
+  infer_sensitive_attributes_for_scoring: false
+  allow_display_or_contact_use_when_appropriate: true
+fields:
+  - field_id: age
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: date_of_birth
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: gender
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: marital_status
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: ethnicity
+    display_allowed: false
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: nationality
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: religion
+    display_allowed: false
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: home_address
+    display_allowed: true
+    contact_allowed: true
+    scoring_allowed: false
+  - field_id: personal_photo
+    display_allowed: true
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: disability_or_health_information
+    display_allowed: false
+    contact_allowed: false
+    scoring_allowed: false
+  - field_id: family_status
+    display_allowed: false
+    contact_allowed: false
+    scoring_allowed: false
+allowed_uses:
+  - display_in_review_context
+  - contact_preparation_when_hr_requests_it
+  - compliance_or_recordkeeping_when_required
+forbidden_uses:
+  - matching
+  - scoring
+  - ranking
+  - auto_decisioning

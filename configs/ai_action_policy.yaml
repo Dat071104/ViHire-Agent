@@ -1,0 +1,72 @@
+version: 1
+principles:
+  hr_final_decision_maker: true
+  chat_captures_intent_ui_controls_execution: true
+  failed_or_uncertain_work_must_be_visible: true
+global_controls:
+  require_whitelist: true
+  require_preview: true
+  require_confirmation: true
+  require_audit_log: true
+  require_undo_where_possible: true
+allowed_actions:
+  - action_id: suggest_jd_revisions
+    category: jd
+    state_mutating: false
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: optional
+    undo_support: not_applicable
+  - action_id: suggest_scoring_profile
+    category: jd_calibration
+    state_mutating: false
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: optional
+    undo_support: not_applicable
+    constraints:
+      session_or_jd_level_only: true
+      may_modify_global_scoring: false
+  - action_id: move_candidate_bucket
+    category: candidate_workflow
+    state_mutating: true
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: required
+    undo_support: required
+  - action_id: add_candidate_note
+    category: candidate_workflow
+    state_mutating: true
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: required
+    undo_support: preferred
+  - action_id: generate_draft
+    category: drafts
+    state_mutating: true
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: required
+    undo_support: preferred
+  - action_id: export_shortlist
+    category: export
+    state_mutating: true
+    requires_preview: true
+    requires_confirmation: true
+    audit_log: required
+    undo_support: preferred
+forbidden_actions:
+  - send_real_email
+  - permanently_delete_candidate
+  - auto_reject_candidate
+  - directly_modify_fit_score
+  - directly_modify_rank_order
+  - scrape_linkedin
+  - contact_zalo
+  - contact_external_channels
+  - use_sensitive_attributes_for_scoring
+  - hide_failed_or_uncertain_work
+  - silently_ignore_unknown_jd_requirements
+partial_failure_policy:
+  report_partial_failures: true
+  allow_silent_partial_success: false

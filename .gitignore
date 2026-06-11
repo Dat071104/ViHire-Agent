@@ -1,0 +1,50 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Local env
+.env
+.env.local
+
+# Local databases and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Project-specific generated artifacts
+backend/.pytest_cache/
+backend/*.db
+frontend/dist/
+
+# Local workspace / internal agent artifacts
+_agent_ops/
+ai-agent-workspace-pack/
+
+# Private source materials
+IDEA.docx
+ViHire-Agent Roadmap v3.pdf
+
+# Docker / temp
+tmp/
+temp/

@@ -1,0 +1,65 @@
+version: 1
+policy:
+  jd_import_may_modify_global_scoring: false
+  ai_may_suggest_session_or_jd_level_profile_only: true
+  matching_requires_hr_confirmed_scoring_profile: true
+  unknown_requirements_may_be_silently_ignored: false
+  unconfirmed_ai_suggestions_may_drive_matching: false
+importance_levels:
+  - label: Critical
+    suggested_weight_percent:
+      min: 25
+      max: 30
+  - label: Very Important
+    suggested_weight_percent:
+      min: 15
+      max: 20
+  - label: Important
+    suggested_weight_percent:
+      min: 10
+      max: 15
+  - label: Medium
+    suggested_weight_percent:
+      min: 5
+      max: 10
+  - label: Low
+    suggested_weight_percent:
+      min: 2
+      max: 5
+  - label: Bonus
+    suggested_weight_percent:
+      min: 1
+      max: 3
+  - label: Ignore
+    suggested_weight_percent:
+      min: 0
+      max: 0
+budget_ranges:
+  technical_skills_percent:
+    min: 70
+    max: 85
+  domain_or_project_evidence_percent:
+    min: 10
+    max: 20
+  soft_skills_percent:
+    min: 5
+    max: 10
+  bonus_or_nice_to_have_percent:
+    min: 0
+    max: 10
+soft_skill_guardrail:
+  warning_threshold_percent: 10
+  hard_confirmation_threshold_percent: 15
+  require_warning_or_confirmation: true
+normalization:
+  total_weight_target_percent: 100
+  normalize_after_importance_mapping: true
+unknown_requirement_handling:
+  known_aliases_must_normalize: true
+  plausible_unknowns_become_session_custom_requirements: true
+  ambiguous_requirements_require_hr_clarification: true
+stale_detection:
+  jd_edit_marks_requirement_table_stale: true
+  jd_edit_marks_scoring_profile_stale: true
+  scoring_profile_edit_marks_match_results_stale: true
+  scoring_profile_edit_marks_rank_snapshots_stale: true

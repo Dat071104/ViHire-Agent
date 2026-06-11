@@ -1,0 +1,1 @@
+"""Scoring profile domain placeholder."""

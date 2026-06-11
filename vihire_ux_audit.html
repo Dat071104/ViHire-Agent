@@ -1,0 +1,176 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .audit-wrap { font-family: var(--font-sans); padding: 1.5rem 0; }
+  .section-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: .07em; text-transform: uppercase; margin: 0 0 12px; }
+  .issue-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; }
+  .issue-card + .issue-card { }
+  .sev { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+  .sev-high { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .sev-med { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .sev-low { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .issue-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .issue-body { font-size: 13px; color: var(--color-text-secondary); line-height: 1.55; margin: 0; }
+  .fix-tag { display: inline-block; font-size: 11px; background: var(--color-background-info); color: var(--color-text-info); border-radius: 4px; padding: 2px 7px; margin-top: 6px; font-weight: 500; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); transition: all .15s; }
+  .tab.active { background: var(--color-background-primary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; }
+  .score-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .score-card { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+  .score-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .score-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+  .score-val.ok { color: var(--color-text-success); }
+  .score-val.warn { color: var(--color-text-warning); }
+  .score-val.bad { color: var(--color-text-danger); }
+  .section-group { margin-bottom: 28px; }
+  .legend { display: flex; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+</style>
+<div class="audit-wrap">
+  <h2 style="sr-only">ViHire UX Audit Report</h2>
+
+  <div class="score-row">
+    <div class="score-card"><p class="score-label">Information hierarchy</p><p class="score-val warn">5/10</p></div>
+    <div class="score-card"><p class="score-label">Visual clarity</p><p class="score-val warn">6/10</p></div>
+    <div class="score-card"><p class="score-label">Interaction flow</p><p class="score-val warn">5/10</p></div>
+    <div class="score-card"><p class="score-label">Component consistency</p><p class="score-val bad">4/10</p></div>
+    <div class="score-card"><p class="score-label">Demo-ready polish</p><p class="score-val warn">6/10</p></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="filterIssues('all', this)">Tất cả (12)</button>
+    <button class="tab" onclick="filterIssues('nav', this)">Navigation</button>
+    <button class="tab" onclick="filterIssues('layout', this)">Layout</button>
+    <button class="tab" onclick="filterIssues('component', this)">Components</button>
+    <button class="tab" onclick="filterIssues('flow', this)">Flow & UX</button>
+    <button class="tab" onclick="filterIssues('visual', this)">Visual design</button>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item"><span class="sev sev-high">!</span> Critical — nên sửa trước khi demo</div>
+    <div class="leg-item"><span class="sev sev-med">~</span> Medium — ảnh hưởng UX</div>
+    <div class="leg-item"><span class="sev sev-low">·</span> Polish — cải thiện thêm</div>
+  </div>
+
+  <div id="issue-list">
+
+    <div class="issue-card" data-cat="nav">
+      <span class="sev sev-high">!</span>
+      <div>
+        <p class="issue-title">Sidebar nav không phản ánh workflow thật</p>
+        <p class="issue-body">8 item nav ngang hàng nhau — không có cảm giác "đây là step 1 → 2 → 3". HR mở app lần đầu không biết bắt đầu từ đâu. "Tổng quan" và "JD Builder" và "Tải CV lên" có weight trực quan bằng nhau, nhưng logic ưu tiên rất khác nhau.</p>
+        <span class="fix-tag">→ Phân nhóm Workflow steps có số + divider rõ, không phải chỉ label small uppercase</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="layout">
+      <span class="sev sev-high">!</span>
+      <div>
+        <p class="issue-title">Topbar quá nhiều thứ, sai priority</p>
+        <p class="issue-body">Topbar gồm: page title + JD pill + Snapshot pill + Checklist btn + End session btn. "End session" là destructive action nhưng ngồi cạnh Checklist như hai button bình thường. Cả 2 pill state (JD v2.1, Snapshot #3) không clickable nên không có giá trị UX thực sự.</p>
+        <span class="fix-tag">→ Đẩy destructive action ra xa / icon only + confirm; pills nên clickable hoặc bỏ đi</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="flow">
+      <span class="sev sev-high">!</span>
+      <div>
+        <p class="issue-title">Overview screen (gate) không làm đúng vai trò landing</p>
+        <p class="issue-body">Hero text to cỡ 38px rồi ngay dưới là input + warning box + 6 chips. Cảm giác vừa phải chọn role vừa đọc cảnh báo vừa chọn quick action. Người dùng không biết chip nào là primary action, chip nào là shortcut. warnBox màu vàng ngay trên fold trông như lỗi.</p>
+        <span class="fix-tag">→ Tách primary CTA (input + submit) ra khỏi secondary shortcuts; warnBox xuống dưới fold</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="component">
+      <span class="sev sev-high">!</span>
+      <div>
+        <p class="issue-title">Button system không nhất quán</p>
+        <p class="issue-body">Có btn, btn primary, btn ghost, btn warn, btn danger — nhưng không có quy tắc dùng khi nào. Trên cùng một screen (Checklist) có 3 loại button khác nhau nằm cạnh nhau không theo hierarchy rõ ràng. Một số button cùng action nhưng label khác nhau (Từ chối vs Reject vs Failed vs Not Pass).</p>
+        <span class="fix-tag">→ Chuẩn hóa: primary = 1 action per screen; ghost = secondary; danger = destructive only</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="layout">
+      <span class="sev sev-med">~</span>
+      <div>
+        <p class="issue-title">AI Panel là overlay nhưng đẩy layout kiểu hack</p>
+        <p class="issue-body">Khi AI Panel mở, code dùng <code>padding-right: 404px</code> trên .content và .topbar — đây là cách làm fragile, không cần responsive. Khi màn hình nhỏ (1180px) padding giảm xuống 360px nhưng panel vẫn là 340px. Chưa kể AI Panel có height cố định từ top:82px đến bottom:22px nhưng không kiểm soát overflow tốt.</p>
+        <span class="fix-tag">→ Dùng CSS Grid 2 column layout hoặc resizable split-pane thay vì padding hack</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="visual">
+      <span class="sev sev-med">~</span>
+      <div>
+        <p class="issue-title">Màu sắc status bị overused và conflict</p>
+        <p class="issue-body">amber (warn) được dùng cho cả warning thật (JD chưa confirm), metadata nhỏ (Snapshot pill), và nội dung info (warnBox trong checklist). Trên màn hình Checklist, kẻ xem thấy 3–4 màu: amber, red, blue, gray — mất cảm giác "đây là UI, không phải cảnh báo liên tục".</p>
+        <span class="fix-tag">→ Dùng neutral color mặc định; chỉ amber/red khi có action cần thiết từ người dùng</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="component">
+      <span class="sev sev-med">~</span>
+      <div>
+        <p class="issue-title">Card + shadow bị dùng không có chủ đích</p>
+        <p class="issue-body">Tất cả card đều có <code>box-shadow: 0 10px 24px rgba(...)</code> nặng như nhau — kể cả card trong card, card trong modal, card phụ trong JD Builder step 2. Không có elevation hierarchy rõ ràng. Dùng shadow nặng trên mọi element làm nền app trông rối.</p>
+        <span class="fix-tag">→ Bỏ shadow mặc định; chỉ dùng shadow nhẹ cho elevated state (modal, dropdown, hover card)</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="flow">
+      <span class="sev sev-med">~</span>
+      <div>
+        <p class="issue-title">Ranking screen: 3 mode buttons gây confused trước khi user biết context</p>
+        <p class="issue-body">User vào CV Ranking và thấy ngay: "1 CV | Group nhỏ 3–5 CV | Group lớn 5–20 CV | AI Command". Không có guidance nào giải thích tại sao cần chọn mode trước. Mode active (Group lớn) được đánh dấu bằng .btn.on nhưng kiểu đó trông như highlight hover, không rõ là selected state.</p>
+        <span class="fix-tag">→ Contextual default (tự chọn mode dựa vào số CV đã upload); mode switcher nhỏ gọn hơn</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="component">
+      <span class="sev sev-med">~</span>
+      <div>
+        <p class="issue-title">Bilingual label không nhất quán</p>
+        <p class="issue-body">Trong cùng app có: "Tải CV lên" (tiếng Việt), "Candidate Workspace" (tiếng Anh), "Lưu trữ ứng viên / Audit log" (song ngữ), "CV Ranking" (English term), "Bắt đầu" (Việt). Nav sidebar mix hoàn toàn. Topbar title cũng mix. Với demo cho khách hàng, điều này trông thiếu chuyên nghiệp.</p>
+        <span class="fix-tag">→ Chọn 1 ngôn ngữ chính cho label UI; chú thích kỹ thuật (Audit log, Pass/Reject) giữ English</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="visual">
+      <span class="sev sev-low">·</span>
+      <div>
+        <p class="issue-title">Typography hierarchy thiếu rõ ràng</p>
+        <p class="issue-body">h2 trong card (.card h2) được dùng làm cả page title lẫn section heading lẫn card title — font-size không được khai báo riêng, fallback về browser default. Font-size 14px cho body text hơi nhỏ ở 1:1.5 line-height cho đoạn text dài (checklist items, evidence cards).</p>
+        <span class="fix-tag">→ Xác định type scale 3 level: display (20px), heading (16px), body (14.5px), caption (12px)</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="layout">
+      <span class="sev sev-low">·</span>
+      <div>
+        <p class="issue-title">Sticky Group Board ở Checklist đặt sai vị trí</p>
+        <p class="issue-body">stickyGroupBoard được đặt <code>position: sticky; bottom: 0</code> bên trong scroll container. Khi content không đủ dài để scroll, board này xuất hiện ngay giữa trang thay vì dưới cùng. Trên demo với màn hình lớn, board sẽ nằm ngay sau 6 checklist item — không sticky, trông như thêm một section bình thường.</p>
+        <span class="fix-tag">→ Bỏ sticky, đặt vào sidebar hoặc dùng fixed bottom-bar riêng ngoài scroll container</span>
+      </div>
+    </div>
+
+    <div class="issue-card" data-cat="visual">
+      <span class="sev sev-low">·</span>
+      <div>
+        <p class="issue-title">Border-radius 18px cho --radius nhưng nhiều component dùng riêng</p>
+        <p class="issue-body">--radius: 18px là token cho card, nhưng button dùng 12px, chip dùng 999px, badge dùng 999px, modal dùng 20px, toast dùng 14px, evidenceCard dùng 14px. Không có design token scale nhất quán — mỗi component hardcode radius riêng. Cảm giác thiếu hệ thống.</p>
+        <span class="fix-tag">→ Định nghĩa 3–4 radius token: --r-sm 8px, --r-md 12px, --r-lg 16px, --r-pill 999px</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function filterIssues(cat, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.issue-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+  });
+}
+</script>

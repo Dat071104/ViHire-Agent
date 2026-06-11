@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ViHire-Agent — Review Prototype v5</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#16233a;--muted:#66758f;--line:#e3e8f1;--blue:#3267e3;--blue2:#e9f0ff;--green:#0f9f6e;--green2:#eaf9f3;--amber:#d28714;--amber2:#fff7e7;--red:#d84b45;--red2:#fff1f0;--nav:#10213f;--navMuted:rgba(255,255,255,.66);--radius:18px;--shadow:0 10px 24px rgba(16,33,63,.08)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial} button,input,textarea,select{font:inherit}
+.app{display:flex;height:100vh;min-height:780px}.sidebar{width:248px;background:var(--nav);color:#fff;display:flex;flex-direction:column}.brand{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.08)}.brand b{display:block;font-size:20px;letter-spacing:-.5px}.brand span{font-size:11px;color:rgba(255,255,255,.55)}.nav{padding:14px 10px;display:grid;gap:4px}.nav small{padding:12px 10px 4px;color:rgba(255,255,255,.35);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.nav button{border:0;background:transparent;color:var(--navMuted);text-align:left;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700}.nav button:hover,.nav button.on{background:rgba(50,103,227,.35);color:#fff}.nav .tag{float:right;background:rgba(255,255,255,.12);padding:2px 8px;border-radius:999px;font-size:11px}.sideNote{margin-top:auto;padding:16px 18px;color:rgba(255,255,255,.55);font-size:12px;border-top:1px solid rgba(255,255,255,.08)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}.topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 22px;position:sticky;top:0;z-index:2}.topbar h1{margin:0;font-size:16px;flex:1}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#f8fafc;color:var(--muted);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}.pill.blue{background:var(--blue2);border-color:#cfe0ff;color:#234fc9}.pill.green{background:var(--green2);border-color:#bcebd8;color:#0f8a61}.pill.amber{background:var(--amber2);border-color:#f5d59a;color:#9b6710}.pill.red{background:var(--red2);border-color:#f1bebb;color:#b93a36}.topbar .btn{padding:8px 12px}
+.content{flex:1;overflow:auto;padding:22px;transition:padding-right .22s ease} body.aiOpen .content{padding-right:404px} body.aiOpen .topbar{padding-right:404px}.screen{display:none}.screen.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.card + .card{margin-top:14px}.card h2,.card h3{margin:0 0 4px}.sub{font-size:12.5px;color:var(--muted)} .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}.btn:hover{background:#f8fafc}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{filter:brightness(.96)} .btn.ghost{background:transparent}.btn.warn{background:var(--amber2);color:#9b6710;border-color:#f5d59a}.btn.danger{background:var(--red2);color:#b93a36;border-color:#f1bebb}.btnRow{display:flex;gap:10px;flex-wrap:wrap}.hero{max-width:760px;margin:70px auto;text-align:center}.hero h2{font-size:38px;letter-spacing:-1px;margin:0 0 6px}.hero .inputRow{margin:22px auto 12px;display:flex;gap:8px}.hero input{flex:1;border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px}.hero input:focus{outline:2px solid #dbe6ff;border-color:#b9cdfd}.warnBox{background:var(--amber2);border:1px solid #f6d899;color:#8a5d14;padding:12px 14px;border-radius:14px}.infoBox{background:#eef5ff;border:1px solid #cfe0ff;color:#2c59d3;padding:12px 14px;border-radius:14px}.badBox{background:var(--red2);border:1px solid #efc1be;color:#b83b37;padding:12px 14px;border-radius:14px}.chipRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}.chip:hover{border-color:#cfe0ff;background:#f6f9ff}.muted{color:var(--muted)} .stepper{display:flex;gap:10px;align-items:center;margin-bottom:14px}.step{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--muted)}.step i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef2f8;border:1px solid var(--line)}.step.on{color:var(--ink)}.step.on i{background:var(--blue);color:#fff;border-color:var(--blue)}.stepLine{flex:0 0 28px;height:2px;background:#d8e1ee}
+.uploadZone{border:2px dashed #cbd5e1;border-radius:18px;background:#fbfdff;padding:28px;text-align:center}.uploadZone b{font-size:15px}.wizardNav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat b{display:block;font-size:26px}.table{width:100%;border-collapse:collapse}.table th{background:#f8fafc;color:var(--muted);font-size:12px;text-align:left;border-bottom:1px solid var(--line);padding:12px}.table td{border-bottom:1px solid #edf1f7;padding:12px;vertical-align:middle}.table tr:hover td{background:#fbfdff}.jdCell input,.jdCell textarea,.jdCell select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px}.jdCell textarea{min-height:56px;resize:vertical}.jdCell input:focus,.jdCell textarea:focus,.jdCell select:focus{outline:2px solid #dbe6ff;border-color:#b9cdfd}.scoreWrap{display:flex;align-items:center;gap:10px}.scoreBar{width:110px;height:8px;border-radius:999px;background:#dbe3ef;overflow:hidden}.fill{height:100%}.fill.good{background:#24b67a}.fill.mid{background:#d4931d}.fill.low{background:#ea5a53}.rankControls{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.modeBtns{display:flex;gap:8px;flex-wrap:wrap}.modeBtns .btn.on{background:#edf4ff;border-color:#bfd2ff;color:#2d59d2}.issueList{display:grid;gap:8px;margin-top:8px}.issue{display:flex;gap:10px;align-items:flex-start;border:1px solid #f5d59a;background:var(--amber2);border-radius:14px;padding:10px 12px;color:#8a5d14}.issue.bad{border-color:#efc1be;background:var(--red2);color:#b83b37}.layout2{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.pdf{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.pdfHead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:900}.page{min-height:470px;padding:18px;color:#5f708b;font-size:13px;line-height:1.75}.hl{background:#fff2b8;color:#6f5008;padding:1px 4px;border-radius:4px}.evidenceCard{border:1px solid #cfe0ff;background:#f8fbff;border-radius:14px;padding:12px;margin-top:10px}.evidenceCard.bad{border-color:#efc1be;background:#fff7f7}.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}.badge.pass{background:var(--green2);color:#0f8a61;border:1px solid #bcebd8}.badge.consider{background:#eef4ff;color:#2a56cf;border:1px solid #cfe0ff}.badge.pending{background:#f8fafc;color:#6a7a92;border:1px solid var(--line)}.badge.reject{background:#fff1f0;color:#b83b37;border:1px solid #efc1be}.badge.review{background:var(--amber2);color:#8a5d14;border:1px solid #f5d59a}.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin-top:10px}.check .grow{flex:1}.archiveNote{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#f8fafc;border:1px dashed #cdd7e5;border-radius:14px;padding:12px 14px;margin-bottom:12px}.small{font-size:12px;color:var(--muted)}.compareTable th,.compareTable td{vertical-align:top}.compareTable th:not(:first-child){min-width:210px}.compareHead{font-size:13px;font-weight:900}.compareScore{font-size:26px;font-weight:900;color:var(--blue);margin-top:4px}.draftGrid{display:grid;grid-template-columns:300px 1fr;gap:14px}.draftList{display:grid;gap:8px}.draftItem{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;cursor:pointer}.draftItem.active{border-color:#bfd2ff;background:#f3f7ff}.truncate{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:980px){.draftGrid{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.48);display:none;align-items:center;justify-content:center;z-index:20}.modal.show{display:flex}.box{background:#fff;border-radius:20px;padding:22px;width:min(560px,92vw);box-shadow:0 24px 60px rgba(2,6,23,.28)}.box h3{margin:0 0 4px}.box .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;right:22px;top:22px;background:#10213f;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px rgba(2,6,23,.24);display:none;align-items:center;gap:12px;z-index:30}.toast.show{display:flex}
+.aiBubble{position:fixed;right:22px;bottom:22px;z-index:15}.fab{width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(135deg,#3267e3,#7c5cff);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 16px 34px rgba(50,103,227,.35)}.aiPanel{position:fixed;right:22px;top:82px;bottom:22px;width:382px;max-width:calc(100vw - 280px);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 26px 50px rgba(16,33,63,.18);display:none;overflow:hidden}.aiPanel.open{display:flex;flex-direction:column}.aiHead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.aiBody{padding:14px;display:grid;gap:10px;overflow:auto;flex:1}.msg{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:11px 12px;font-size:12.5px;color:var(--muted)}.msg.ai{background:#eef5ff;border-color:#cfe0ff;color:#2d59d2}.aiInput{padding:12px 14px;border-top:1px solid var(--line)}.aiInput textarea{width:100%;height:74px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;resize:none}.aiInput textarea:focus{outline:2px solid #dbe6ff;border-color:#b9cdfd}
+
+.stickyGroupBoard{position:sticky;bottom:0;margin-top:16px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:18px;box-shadow:0 -10px 24px rgba(16,33,63,.10);padding:14px;z-index:3}
+.groupBoardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.groupBox{border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:12px}
+.groupBox h4{margin:0 0 4px;font-size:14px}
+.groupBox .miniList{margin-top:8px;display:grid;gap:6px}
+.groupBox .miniRow{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+.compareActions{display:grid;gap:6px}
+.compareActions .btn{padding:6px 8px;font-size:12px;border-radius:10px}
+.recommendBar{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f8fbff;border:1px solid #cfe0ff;border-radius:14px;padding:12px}
+@media(max-width:860px){.groupBoardGrid{grid-template-columns:1fr}.stickyGroupBoard{bottom:8px}}
+
+@media(max-width:1180px){.grid2,.layout2,.grid4{grid-template-columns:1fr 1fr}.sidebar{width:212px} body.aiOpen .content,body.aiOpen .topbar{padding-right:360px}.aiPanel{width:340px;max-width:calc(100vw - 240px)}} @media(max-width:860px){.app{display:block;height:auto}.sidebar{width:auto}.main{min-height:calc(100vh - 120px)}.grid2,.layout2,.grid4{grid-template-columns:1fr}.hero{margin:28px auto}.aiPanel{width:min(340px,94vw);max-width:min(340px,94vw);top:auto;bottom:90px;right:14px;height:auto;max-height:70vh}.topbar{padding:0 12px}.content{padding:14px} body.aiOpen .content,body.aiOpen .topbar{padding-right:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><b>ViHire-Agent</b><span>Trợ lý tuyển dụng IT cho HR</span></div>
+    <nav class="nav" id="nav">
+      <small>Workflow</small>
+      <button class="on" data-go="gate">Tổng quan / Overview</button>
+      <button data-go="jd">JD Builder</button>
+      <button data-go="upload">Tải CV lên</button>
+      <button data-go="ranking">CV Ranking <span class="tag">17</span></button>
+      <button data-go="workspace">Candidate Workspace</button>
+      <small>Output</small>
+      <button data-go="drafts">Draft email</button>
+      <button data-go="checklist">Checklist <span class="tag">6</span></button>
+      <button data-go="archive">Lưu trữ ứng viên</button>
+    </nav>
+    <div class="sideNote">● Session active · JD v2.1 · Snapshot #3<br>F5 hoặc end session sẽ không làm mất log trong phiên lưu trữ.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="topTitle">Tổng quan / Overview</h1>
+      <span class="pill blue" id="jdState">JD v2.1 · Confirmed</span>
+      <span class="pill amber" id="snapshotState">Snapshot #3</span>
+      <button class="btn" onclick="go('checklist')">Checklist</button>
+      <button class="btn danger" onclick="openEndSession()">End session</button>
+    </header>
+    <section class="content">
+
+      <div class="screen active" id="gate">
+        <div class="hero">
+          <h2>ViHire-Agent</h2>
+          <p class="sub">Hệ thống hỗ trợ quyết định tuyển dụng. HR vẫn là người ra quyết định cuối cùng.</p>
+          <div class="warnBox"><b>Lưu ý:</b> MVP tối ưu cho <b>Business Analyst</b>, <b>Data Analyst</b> và <b>AI Engineer</b>. Nếu role không nằm trong nhóm này, hệ thống sẽ chuyển sang <b>Manual JD Mode</b>.</div>
+          <div class="inputRow">
+            <input id="roleInput" placeholder="Bạn đang tuyển vị trí nào?" onkeydown="if(event.key==='Enter')submitRole()" />
+            <button class="btn primary" onclick="submitRole()">Bắt đầu</button>
+          </div>
+          <div class="chipRow">
+            <button class="chip" onclick="go('jd')">Tuyển Junior Data Analyst</button>
+            <button class="chip" onclick="go('jd')">Tuyển Intern AI Engineer</button>
+            <button class="chip" onclick="go('jd')">Tuyển Business Analyst</button>
+            <button class="chip" onclick="go('jd')">Upload JD có sẵn</button>
+            <button class="chip" onclick="go('jd')">Tạo JD từ đầu</button>
+            <button class="chip" onclick="manualMode()">Nhập role khác</button>
+          </div>
+          <div id="manualModeBox" class="warnBox" style="display:none;margin-top:16px;text-align:left">
+            <b>Manual JD Mode:</b> Hệ thống hiện tối ưu cho BA, DA và AI Engineer. Bạn vẫn có thể tiếp tục, nhưng chất lượng matching có thể thấp hơn.
+            <div class="btnRow" style="margin-top:10px"><button class="btn primary" onclick="go('jd')">Tiếp tục</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="jd">
+        <div class="card">
+          <div class="stepper">
+            <div class="step on" id="stepMark1"><i>1</i> Đưa JD vào</div>
+            <div class="stepLine"></div>
+            <div class="step" id="stepMark2"><i>2</i> Xem & chỉnh JD</div>
+          </div>
+
+          <div id="jdStep1">
+            <div class="grid2">
+              <div>
+                <h2>JD Builder — Bước 1</h2>
+                <p class="sub">Mặc định: hãy kéo JD ở đây. Hỗ trợ <b>PDF</b>, <b>TXT</b>, <b>MD</b>... Nếu chưa có JD, bạn có thể <b>skip phase này</b> hoặc dùng <b>AI command</b> để build JD draft rồi chỉnh sửa sau.</p>
+                <div class="uploadZone" style="margin-top:12px">
+                  <b>Kéo JD vào đây / Drag JD here</b>
+                  <div class="small" style="margin-top:6px">Support PDF, TXT, MD, DOCX (demo copy)</div>
+                  <div class="btnRow" style="justify-content:center;margin-top:14px">
+                    <button class="btn" onclick="toast('Đã giả lập upload JD và phân tích bản nháp.')">Upload JD</button>
+                    <button class="btn primary" onclick="goJdStep(2)">Phân tích JD</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="infoBox">
+                  <b>Nếu đã có JD:</b> upload lên → AI phân tích → bạn xác nhận có muốn thay đổi gì không → có thể chỉnh tay trực tiếp trên bảng.
+                </div>
+                <div class="card" style="margin-top:12px;background:#fbfdff">
+                  <h3>Shortcut nhanh</h3>
+                  <p class="sub">Nếu chưa có JD, chọn một trong các cách sau:</p>
+                  <div class="btnRow" style="margin-top:10px">
+                    <button class="btn" onclick="goJdStep(2)">Skip phase này</button>
+                    <button class="btn primary" onclick="goJdStep(2);toast('AI đã tạo JD draft mặc định. Bạn có thể chỉnh sửa tiếp.')">Dùng AI tạo JD draft</button>
+                  </div>
+                  <p class="small" style="margin-top:12px">Gợi ý câu lệnh: “Tạo JD Data Analyst fresher”, “Tăng trọng số Python lên 20%”, “Cho Docker thành nice-to-have”.</p>
+                </div>
+              </div>
+            </div>
+            <div class="wizardNav">
+              <button class="btn ghost" onclick="go('gate')">← Quay lại</button>
+              <button class="btn primary" onclick="goJdStep(2)">Tiếp tục →</button>
+            </div>
+          </div>
+
+          <div id="jdStep2" style="display:none">
+            <div class="warnBox" style="margin-bottom:12px">Nếu bạn chỉnh JD ở đây, thay đổi sẽ áp dụng xuyên suốt phiên làm việc này cho tới khi bạn <b>F5</b> hoặc thay JD mới.</div>
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+              <div>
+                <h2>JD Builder — Data Analyst</h2>
+                <p class="sub">Bảng chỉnh trực tiếp, không cần cột HR edit riêng. Bạn có thể sửa ngay trên từng ô.</p>
+              </div>
+              <div class="btnRow">
+                <button class="btn" onclick="goJdStep(1)">← Tua về bước trước</button>
+                <button class="btn primary" onclick="openConfirmJd()">Confirm JD</button>
+              </div>
+            </div>
+            <table class="table" style="margin-top:12px">
+              <thead>
+                <tr><th>Category</th><th>Requirement</th><th>Importance</th><th>Weight</th><th>Ghi chú</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Experience</b></td>
+                  <td class="jdCell"><textarea>0–2 năm kinh nghiệm, internship mạnh vẫn xem xét</textarea></td>
+                  <td class="jdCell"><select><option>Critical</option><option>Important</option><option>Nice-to-have</option></select></td>
+                  <td class="jdCell"><input value="25%" /></td>
+                  <td class="jdCell"><input value="Ưu tiên kinh nghiệm thực chiến" /></td>
+                </tr>
+                <tr>
+                  <td><b>Education</b></td>
+                  <td class="jdCell"><textarea>Đại học đúng ngành; thạc sỹ là điểm cộng</textarea></td>
+                  <td class="jdCell"><select><option>Critical</option><option>Important</option><option>Nice-to-have</option></select></td>
+                  <td class="jdCell"><input value="15%" /></td>
+                  <td class="jdCell"><input value="Master là plus, không bắt buộc" /></td>
+                </tr>
+                <tr>
+                  <td><b>English</b></td>
+                  <td class="jdCell"><textarea>Đọc hiểu tài liệu, giao tiếp cơ bản với team / khách hàng</textarea></td>
+                  <td class="jdCell"><select><option>Important</option><option>Critical</option><option>Nice-to-have</option></select></td>
+                  <td class="jdCell"><input value="15%" /></td>
+                  <td class="jdCell"><input value="Có thể thiếu nếu technical match rất mạnh" /></td>
+                </tr>
+                <tr>
+                  <td><b>Must-have skills</b></td>
+                  <td class="jdCell"><textarea>SQL, Python, Power BI / Tableau</textarea></td>
+                  <td class="jdCell"><select><option>Critical</option><option>Important</option><option>Nice-to-have</option></select></td>
+                  <td class="jdCell"><input value="35%" /></td>
+                  <td class="jdCell"><input value="Có thể thiếu 1 skill nếu evidence mạnh" /></td>
+                </tr>
+                <tr>
+                  <td><b>Nice-to-have</b></td>
+                  <td class="jdCell"><textarea>Machine Learning cơ bản, Excel nâng cao, Docker cơ bản</textarea></td>
+                  <td class="jdCell"><select><option>Nice-to-have</option><option>Important</option><option>Critical</option></select></td>
+                  <td class="jdCell"><input value="10%" /></td>
+                  <td class="jdCell"><input value="Thiếu được" /></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="infoBox" style="margin-top:12px">
+              <b>Gợi ý chỉnh nhanh:</b> “Tăng SQL lên 40%”, “Đổi Docker thành nice-to-have”, “Thêm domain Fintech”, “Bỏ Tableau khỏi must-have”.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="upload">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <h2>Tải CV lên</h2>
+              <p class="sub">Mỗi CV được xử lý độc lập. Một file lỗi sẽ không làm hỏng toàn bộ batch.</p>
+            </div>
+            <button class="btn primary" onclick="go('ranking')">Xem CV Ranking →</button>
+          </div>
+          <div class="uploadZone" style="margin-top:12px">
+            <b>Kéo CV vào đây</b>
+            <div class="small" style="margin-top:6px">PDF ưu tiên · Tối đa 20 CV</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="grid4">
+            <div class="stat"><b>20</b><span class="sub">CV đã nhận</span></div>
+            <div class="stat"><b>17</b><span class="sub">Đã ranking</span></div>
+            <div class="stat"><b>2</b><span class="sub">Cần review</span></div>
+            <div class="stat"><b>1</b><span class="sub">Lỗi parse</span></div>
+          </div>
+          <div class="issueList">
+            <div class="issue bad"><b>✕</b><div><b>CV_Nam_scan.pdf</b><br><span class="small" style="color:inherit">Scanned PDF unsupported</span></div><button class="btn">Retry</button></div>
+            <div class="issue"><b>⚠</b><div><b>CV_Anh.pdf</b><br><span class="small" style="color:inherit">Low extraction confidence</span></div><button class="btn">Review</button></div>
+            <div class="issue"><b>⚠</b><div><b>CV_Dat_v2.pdf</b><br><span class="small" style="color:inherit">Possible duplicate of CV_Dat.pdf</span></div><button class="btn">Review</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="ranking">
+        <div class="card">
+          <div class="rankControls">
+            <div>
+              <h2>CV Ranking</h2>
+              <p class="sub" id="rankingSub">Mặc định: xem tất cả ranking của CV theo % match, evidence và missing.</p>
+            </div>
+            <div class="modeBtns">
+              <button class="btn" id="mode1" onclick="setMode(1)">1 CV</button>
+              <button class="btn" id="mode3" onclick="setMode(3)">Group nhỏ 3–5 CV</button>
+              <button class="btn on" id="mode20" onclick="setMode(20)">Group lớn 5–20 CV</button>
+              <button class="btn primary" onclick="openPreview('bulk')">AI Command</button>
+            </div>
+          </div>
+          <div id="modeBanner" class="infoBox" style="margin-bottom:12px">See all ranking · snapshot #3 · stable rank resolver.</div>
+          <div id="issueWrap">
+            <div class="issueList" style="margin-bottom:12px">
+              <div class="issue"><b>⚠</b><div><b>Partial failure:</b> 17 candidates ranked, 2 needs review, 1 failed parse. Failed files vẫn hiển thị riêng và bị loại khỏi bulk action.</div></div>
+            </div>
+          </div>
+          <div id="specialMode"></div>
+          <table class="table" id="rankingTable">
+            <thead>
+              <tr id="rankHead"><th>Rank</th><th>Candidate</th><th>% match</th><th>Evidence</th><th>Missing</th><th>Trạng thái</th><th>Action</th></tr>
+            </thead>
+            <tbody id="rankingRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="screen" id="workspace">
+        <div class="layout2">
+          <div class="pdf">
+            <div class="pdfHead">
+              <span id="pdfTitle">CV_Nguyen_Van_A.pdf</span>
+              <button class="btn" onclick="go('ranking')">← Back về ranking</button>
+            </div>
+            <div class="page" id="pdfBody">
+              <b>NGUYỄN VĂN A</b><br>Data Analyst · Ho Chi Minh City<br><br>
+              <b>SKILLS</b><br><span class="hl">SQL</span>, Python (Pandas), <span class="hl">Power BI</span>, Tableau<br><br>
+              <b>EXPERIENCE</b><br>Built <span class="hl">SQL dashboards</span> for 50K+ customers. Python automation for cleaning pipelines.
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+                <div>
+                  <h2>Candidate Workspace</h2>
+                  <p class="sub">Xem CV, evidence và thao tác nhanh trên cùng một nơi.</p>
+                </div>
+                <div class="btnRow"><button class="btn" onclick="go('ranking')">← Back</button></div>
+              </div>
+              <div id="candidateSummary" style="margin-top:8px"></div>
+              <div class="btnRow" style="margin-top:14px">
+                <button class="btn primary" onclick="saveAction('pass')">Move to Pass</button>
+                <button class="btn" onclick="saveAction('consider')">Move to Consider</button>
+                <button class="btn danger" onclick="saveAction('reject')">Từ chối</button>
+                <button class="btn" onclick="openPreview('draft')">Draft email</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Evidence</h3>
+              <div id="evidenceBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="drafts">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <h2>Draft email</h2>
+              <p class="sub">Draft có rank, note, email ứng viên và filter Passed / Failed. AI có thể tạo, lưu, copy; không gửi email thật.</p>
+            </div>
+            <span class="pill red">Send email bị chặn</span>
+          </div>
+          <div class="infoBox" style="margin:12px 0">AI có thể lọc ứng viên theo Pass / Consider / Failed, tạo draft theo rank, thêm note phỏng vấn, nhưng mọi draft chỉ được lưu hoặc copy.</div>
+          <div class="btnRow" style="margin-bottom:12px">
+            <button class="btn primary">Passed</button>
+            <button class="btn">Consider</button>
+            <button class="btn">Failed / Not Pass</button>
+            <button class="btn">Missing draft</button>
+          </div>
+          <div class="draftGrid">
+            <div class="draftList">
+              <div class="draftItem active">
+                <b>#1 Nguyễn Văn A</b><br><span class="small">nguyenvana@email.com · Pass</span><br><span class="small">Note: mạnh SQL, nên hỏi thêm system design data.</span>
+              </div>
+              <div class="draftItem">
+                <b>#2 Trần Thị B</b><br><span class="small">tranthib@email.com · Consider</span><br><span class="small">Note: thiếu LLM thực tế, cần bài test thêm.</span>
+              </div>
+              <div class="draftItem">
+                <b>#5 Hoàng Thị E</b><br><span class="small">hoangthie@email.com · Not Pass</span><br><span class="small">Note: lệch role, thiếu AI core.</span>
+              </div>
+            </div>
+            <div>
+              <div class="card" style="box-shadow:none;background:#fbfdff">
+                <div class="grid4" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+                  <div><span class="small">Rank</span><br><b>#1</b></div>
+                  <div><span class="small">Bucket</span><br><span class="badge pass">Pass</span></div>
+                  <div><span class="small">Email</span><br><b class="truncate">nguyenvana@email.com</b></div>
+                  <div><span class="small">JD</span><br><b>AI Engineer v2.1</b></div>
+                </div>
+                <textarea style="width:100%;min-height:220px;border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.7">Kính gửi anh/chị Nguyễn Văn A,
+
+Cảm ơn anh/chị đã quan tâm đến vị trí AI Engineer.
+
+Sau khi xem xét hồ sơ và bằng chứng kỹ thuật, chúng tôi muốn mời anh/chị tham gia vòng phỏng vấn tiếp theo. Hồ sơ hiện được xếp Rank #1 trong nhóm ứng viên đã qua sơ tuyển.
+
+Note nội bộ cho HR: mạnh về SQL/Python và có evidence tốt; nên hỏi thêm về production deployment.
+
+Trân trọng,
+[Tên HR]</textarea>
+                <div class="btnRow" style="margin-top:12px">
+                  <button class="btn primary" onclick="toast('Saved action: Draft email đã được lưu với rank + note.')">Save draft</button>
+                  <button class="btn">Copy draft</button>
+                  <button class="btn">Mark reviewed</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="checklist">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <h2>Checklist</h2>
+              <p class="sub">Generated from backend source of truth, not UI state.</p>
+            </div>
+            <button class="btn danger" onclick="openEndSession()">End session</button>
+          </div>
+          <div class="check"><b>⚠</b><div class="grow"><b>12 ứng viên chưa được phân bucket</b><br><span class="sub">Rank #6–17 vẫn Pending</span></div><button class="btn" onclick="openPreview('bulk')">Move → Consider</button></div>
+          <div class="check"><b>⚠</b><div class="grow"><b>2 candidates need review</b><br><span class="sub">Low confidence + duplicate detected</span></div><button class="btn" onclick="go('upload')">Review</button></div>
+          <div class="check"><b>✕</b><div class="grow"><b>1 failed parse file</b><br><span class="sub">CV_Nam_scan.pdf · scanned PDF unsupported</span></div><button class="btn" onclick="go('upload')">Open issue</button></div>
+          <div class="check"><b>✉</b><div class="grow"><b>Pass candidate missing interview draft</b><br><span class="sub">Nguyễn Văn A</span></div><button class="btn" onclick="go('drafts')">Create draft</button></div>
+          <div class="check"><b>📝</b><div class="grow"><b>2 ghi chú chưa lưu</b><br><span class="sub">Nên lưu note trước khi rời session</span></div><button class="btn">Save notes</button></div>
+          <div class="check"><b>💾</b><div class="grow"><b>Lưu ý khi end session</b><br><span class="sub">Nếu bạn kết thúc session ngay bây giờ, các ứng viên còn lại chưa xử lý sẽ bị đánh dấu Failed.</span></div><button class="btn danger" onclick="openEndSession()">End session</button></div>
+          <div class="stickyGroupBoard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+              <div><b>Nhóm CV đang hiển thị trong ranking</b><div class="small">Ghim cố định để HR xem lại và điều chỉnh bất cứ lúc nào · giới hạn 20 CV trong ranking display</div></div>
+              <button class="btn" onclick="go('ranking')">View ranking</button>
+            </div>
+            <div class="groupBoardGrid">
+              <div class="groupBox">
+                <h4>Chưa có action / Missing</h4>
+                <div class="small">12 CV pending hoặc thiếu xử lý</div>
+                <div class="miniList">
+                  <div class="miniRow"><span>#6–17 Pending</span><button class="btn" onclick="setMode(20);go('ranking')">View</button></div>
+                  <div class="miniRow"><span>2 Needs review</span><button class="btn" onclick="go('upload')">Review</button></div>
+                </div>
+              </div>
+              <div class="groupBox">
+                <h4>Passed CV</h4>
+                <div class="small">Ứng viên đã chọn Đạt</div>
+                <div class="miniList">
+                  <div class="miniRow"><span>#1 Nguyễn Văn A</span><button class="btn" onclick="openCandidate(1)">View</button></div>
+                  <div class="miniRow"><span>Missing interview draft</span><button class="btn" onclick="go('drafts')">Draft</button></div>
+                </div>
+              </div>
+              <div class="groupBox">
+                <h4>Rejected / Not Pass</h4>
+                <div class="small">Có thể xem lại trước khi end session</div>
+                <div class="miniList">
+                  <div class="miniRow"><span>#5 Hoàng Thị E</span><button class="btn" onclick="openCandidate(5)">View</button></div>
+                  <div class="miniRow"><span>Draft response pending</span><button class="btn" onclick="go('drafts')">Draft</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="archive">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <h2>Lưu trữ ứng viên / Audit log</h2>
+              <p class="sub">Note: log không mất khi F5 hoặc end session, hỗ trợ lưu tối đa 100 CV, auto sort theo ngành nghề và % match.</p>
+            </div>
+            <div class="btnRow">
+              <button class="btn" onclick="selectAllRows()">Select all</button>
+              <button class="btn primary" onclick="rankSelectedCV()">Rank selected CV</button>
+              <button class="btn danger" onclick="deleteSelectedRows()">Xóa đã chọn</button>
+            </div>
+          </div>
+          <div class="archiveNote">
+            <div class="small">Mô phỏng kiểu chọn file như folder explorer. Không lưu vĩnh viễn. AI không tự xóa trừ khi bạn xác nhận. Có thể bóc nhóm đã Pass / sơ tuyển để so sánh kỹ thuật và re-rank lại nhóm mạnh.</div>
+            <div class="small">Current archive: <b id="archiveCount">4</b> records</div>
+          </div>
+          <div id="specialMode"></div>
+          <table class="table" id="rankingTable">
+            <thead>
+              <tr><th style="width:44px"><input type="checkbox" id="checkAll" onclick="toggleAll(this)"></th><th>Thời gian</th><th>Ứng viên</th><th>Ngành / Role</th><th>% match</th><th>Action log</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="archiveRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="aiBubble">
+  <div class="aiPanel" id="aiPanel">
+    <div class="aiHead"><b>AI Assistant</b><button class="btn" onclick="toggleAi(false)">Đóng</button></div>
+    <div class="aiBody">
+      <div class="msg ai">Tôi nằm gọn ở góc phải như bong bóng chat. Khi bạn cần thì mở ra, không chiếm toàn bộ layout.</div>
+      <div class="msg">Gợi ý lệnh: “Cho rank 1 pass, còn lại consider”, “Tăng SQL lên 40%”, “Tạo JD draft Data Analyst”, “Tạo draft interview cho candidate này”.</div>
+      <button class="btn" onclick="openPreview('rank13')">Preview: rank 1 pass, còn lại consider</button>
+      <button class="btn" onclick="openPreview('draft')">Preview: tạo draft interview</button>
+      <button class="btn danger" onclick="blockedAction()">Test: gửi email thật</button>
+      <button class="btn" onclick="voiceNote()">🎙️ Voice command</button>
+    </div>
+    <div class="aiInput">
+      <textarea id="aiCmd" placeholder="Nhập yêu cầu cho AI..."></textarea>
+      <div class="btnRow" style="margin-top:10px">
+        <button class="btn primary" onclick="submitAiCmd()">Preview command</button>
+        <button class="btn" onclick="voiceNote()">🎙️</button>
+      </div>
+      <div class="small" style="margin-top:8px">Risky actions luôn phải qua preview/confirm. Voice command là further improvement.</div>
+    </div>
+  </div>
+  <button class="fab" onclick="toggleAi()">AI</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="modalTitle">Preview</h3>
+    <div class="sub" id="modalSub">Review before execution.</div>
+    <div id="modalBody" class="card" style="margin-top:14px;background:#fbfdff"></div>
+    <div class="actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><b id="toastTitle">Saved action</b><span id="toastText">Thao tác đã được lưu.</span><button class="btn" onclick="hideToast()">Đóng</button></div>
+
+<script>
+const titles={gate:'Tổng quan / Overview',jd:'JD Builder',upload:'Tải CV lên',ranking:'CV Ranking',workspace:'Candidate Workspace',drafts:'Draft email',checklist:'Checklist',archive:'Lưu trữ ứng viên'};
+let currentMode=20;
+let currentCandidateId=1;
+let archiveSelected=new Set();
+let candidates=[
+  {id:99,name:'Nguyễn Hải Long',role:'AI Engineer',match:84,evidence:'Fine-tune Llama 3, PyTorch',missing:'CI/CD cho AI (MLOps)',bucket:'Unassigned'},
+  {id:1,name:'Nguyễn Văn A',role:'Data Analyst',match:87,evidence:'5/5 skills',missing:'—',bucket:'Pass'},
+  {id:2,name:'Trần Thị B',role:'Data Analyst',match:79,evidence:'4/5 skills',missing:'Tableau',bucket:'Consider'},
+  {id:3,name:'Lê Văn C',role:'Junior DA',match:73,evidence:'4/5 skills',missing:'Docker',bucket:'Pending'},
+  {id:4,name:'Phạm Minh D',role:'Data Analyst',match:68,evidence:'3/5 skills',missing:'SQL',bucket:'Pending'},
+  {id:5,name:'Hoàng Thị E',role:'Business Analyst → DA',match:54,evidence:'2/5 skills',missing:'Python',bucket:'Pending'},
+  {id:6,name:'Đỗ Minh F',role:'Data Analyst',match:51,evidence:'2/5 skills',missing:'Power BI',bucket:'Pending'}
+];
+let archive=[
+  {id:101,time:'14:32',name:'Nguyễn Văn A',role:'Data Analyst',match:'87%',action:'Move to Pass',status:'Saved'},
+  {id:102,time:'14:28',name:'Trần Thị B',role:'Data Analyst',match:'79%',action:'Move to Consider',status:'Saved'},
+  {id:103,time:'14:20',name:'Nguyễn Văn A',role:'Data Analyst',match:'87%',action:'Blocked: send_email',status:'Blocked'},
+  {id:104,time:'14:16',name:'Session',role:'Data Analyst batch',match:'17 ranked',action:'Snapshot #3 generated',status:'System'}
+];
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('topTitle').textContent=titles[id]||id;document.querySelectorAll('.nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===id));if(id==='workspace') renderWorkspace();if(id==='archive') renderArchive();if(id==='ranking') renderRanking();}
+document.querySelectorAll('.nav button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function manualMode(){document.getElementById('manualModeBox').style.display='block'}
+function submitRole(){const v=(document.getElementById('roleInput').value||'').toLowerCase();if(v.includes('marketing')||v.includes('sales')||v.includes('design')) manualMode(); else go('jd');}
+function goJdStep(n){document.getElementById('jdStep1').style.display=n===1?'block':'none';document.getElementById('jdStep2').style.display=n===2?'block':'none';document.getElementById('stepMark1').classList.toggle('on',n===1);document.getElementById('stepMark2').classList.toggle('on',n===2);} 
+function openConfirmJd(){openModal('Xác nhận JD','Bạn có chắc chắn muốn lưu và dùng JD này để CV ranking không? Bạn vẫn có thể quay lại chỉnh tiếp trước khi confirm.',`<div><b>JD hiện tại:</b> Data Analyst · v2.1</div><div class="small" style="margin-top:8px">Sau khi confirm, hệ thống sẽ chuyển sang phần <b>Tải CV lên</b>.</div>`,[
+  ['Quay lại','btn',closeModal],
+  ['Yes, confirm JD','btn primary',()=>{closeModal();toast('JD đã được lưu. Chuyển sang Tải CV lên.');go('upload');}]
+]);}
+function setMode(mode){currentMode=mode;['1','3','20'].forEach(m=>document.getElementById('mode'+m).classList.toggle('on',String(mode)===m));renderRanking();}
+function renderRanking(){
+  const body=document.getElementById('rankingRows');
+  const special=document.getElementById('specialMode');
+  const table=document.getElementById('rankingTable');
+  body.innerHTML=''; special.innerHTML='';
+  document.getElementById('issueWrap').style.display=currentMode===20?'block':'none';
+  const banner=document.getElementById('modeBanner');
+  const sub=document.getElementById('rankingSub');
+  if(currentMode===1){
+    table.style.display='none';
+    banner.className='infoBox';
+    banner.innerHTML='<b>1 CV mode:</b> tuyệt đối không hiển thị “Rank #1/1”. Sau khi action, hệ thống vẫn quay lại CV Ranking chung.';
+    sub.textContent='Phân tích CV đơn lẻ vẫn nằm trong flow CV Ranking, không tách thành module riêng.';
+    special.innerHTML=`
+      <div class="card" style="box-shadow:none;background:#fbfdff">
+        <h2>Candidate Fit Analysis — 1 CV Mode</h2>
+        <p class="sub">Tên ứng viên: <b>Nguyễn Hải Long</b> · Vị trí ứng tuyển: <b>AI Engineer</b></p>
+        <div class="grid4" style="margin:14px 0">
+          <div class="stat"><span class="sub">Match Percentage</span><b>84%</b></div>
+          <div class="stat"><span class="sub">Current Bucket</span><b style="font-size:20px">Chưa phân loại</b></div>
+          <div class="stat"><span class="sub">Evidence</span><b style="font-size:20px">Strong</b></div>
+          <div class="stat"><span class="sub">Mode</span><b style="font-size:20px">1 CV</b></div>
+        </div>
+        <div class="grid2">
+          <div class="infoBox"><b>🟢 Điểm mạnh / Strengths</b><br>Đã từng Fine-tune mô hình Llama 3 có số liệu chứng minh: giảm 40% latency. Thành thạo PyTorch.</div>
+          <div class="badBox"><b>🔴 Điểm yếu / Weaknesses</b><br>Thiếu kinh nghiệm về hạ tầng Cloud lớn AWS/GCP, chưa làm việc nhiều với Kubernetes.</div>
+        </div>
+        <div class="warnBox" style="margin-top:12px"><b>⚠️ Missing Critical Skills</b><br>Không có bằng chứng về kỹ năng CI/CD cho AI (MLOps).</div>
+        <div class="btnRow" style="margin-top:14px">
+          <button class="btn" onclick="openCandidate(99)">Mở CV + Evidence</button>
+          <button class="btn" onclick="quickBucket(99,'Consider')">Chuyển Cân nhắc</button>
+          <button class="btn primary" onclick="quickBucket(99,'Pass')">Chuyển Đạt</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if(currentMode===3){
+    table.style.display='none';
+    banner.className='infoBox';
+    banner.innerHTML='<b>Group nhỏ 3–5 CV:</b> nên dùng bảng so sánh kỹ thuật chi tiết hơn. Flow này phù hợp cho nhóm đã qua sơ tuyển hoặc nhóm ứng viên giỏi cần re-rank lần nữa.';
+    sub.textContent='Xếp hạng dựa trên mức độ phù hợp với tiêu chí cấu trúc JD hiện tại, không đại diện cho năng lực tổng quát.';
+    special.innerHTML=`
+      <div class="card" style="box-shadow:none;background:#fbfdff">
+        <h2>Small Batch Ranking — 3 CV Mode</h2>
+        <p class="sub">Xếp hạng dựa trên mức độ phù hợp với tiêu chí cấu trúc JD hiện tại, không đại diện cho năng lực tổng quát.</p>
+        <table class="table compareTable" style="margin-top:14px">
+          <thead><tr><th>Tiêu chí so sánh</th><th><div class="compareHead">Hạng 1: Nguyễn Văn A</div><div class="compareScore">89%</div></th><th><div class="compareHead">Hạng 2: Trần Thị B</div><div class="compareScore">76%</div></th><th><div class="compareHead">Hạng 3: Lê Văn C</div><div class="compareScore">62%</div></th></tr></thead>
+          <tbody>
+            <tr><td><b>Must-have Skills</b></td><td>Đầy đủ Python, PyTorch, LLM</td><td>Có Python, thiếu kinh nghiệm LLM</td><td>Chỉ có Python cơ bản</td></tr>
+            <tr><td><b>Kỹ năng thiếu</b></td><td>Không có</td><td>Thiếu Fine-tuning thực tế</td><td>Thiếu hụt nghiêm trọng AI Core</td></tr>
+            <tr><td><b>Bằng chứng nổi bật</b></td><td>Dự án thực tế xử lý 1M tokens</td><td>Dự án nghiên cứu trường đại học</td><td>Chỉ làm bài tập lớn</td></tr>
+            <tr><td><b>Action rõ ràng</b></td>
+              <td><div class="compareActions"><button class="btn primary" onclick="quickBucket(1,'Pass')">Move to Pass</button><button class="btn" onclick="quickBucket(1,'Consider')">Consider</button><button class="btn danger" onclick="quickBucket(1,'Rejected')">Reject</button></div></td>
+              <td><div class="compareActions"><button class="btn primary" onclick="quickBucket(2,'Pass')">Move to Pass</button><button class="btn" onclick="quickBucket(2,'Consider')">Consider</button><button class="btn danger" onclick="quickBucket(2,'Rejected')">Reject</button></div></td>
+              <td><div class="compareActions"><button class="btn primary" onclick="quickBucket(3,'Pass')">Move to Pass</button><button class="btn" onclick="quickBucket(3,'Consider')">Consider</button><button class="btn danger" onclick="quickBucket(3,'Rejected')">Reject</button></div></td></tr>
+          </tbody>
+        </table>
+        <div class="recommendBar">
+          <div><b>Recommended quick action:</b> Hạng 1 → Pass, Hạng 2 → Consider, Hạng 3 → Reject.<br><span class="small">HR vẫn có thể chỉnh từng người trước khi dùng recommendation.</span></div>
+          <button class="btn primary" onclick="openPreview('rank13')">Preview recommendation</button>
+        </div>
+        <div class="infoBox" style="margin-top:12px">Note: bảng so sánh này cũng có thể được bóc ra trong Lưu trữ ứng viên để so sánh nhóm đã Pass / sơ tuyển và re-rank nhóm mạnh.</div>
+      </div>`;
+    return;
+  }
+  table.style.display='table';
+  banner.className='infoBox';
+  banner.innerHTML='<b>Group lớn 5–20 CV:</b> xem ranking toàn bộ CV theo % match, evidence, missing và action. Ưu tiên scan nhanh, sau đó bóc nhóm mạnh sang bảng so sánh chi tiết.';
+  sub.textContent='Mặc định: xem tất cả ranking của CV theo % match, evidence và missing.';
+  const list=candidates.filter(c=>c.id!==99);
+  list.forEach((c,idx)=>{const rankCell='#'+(idx+1);const fill=c.match>=75?'good':c.match>=60?'mid':'low';const badgeCls=c.bucket==='Pass'?'pass':c.bucket==='Consider'?'consider':c.bucket==='Rejected'?'reject':'pending';body.innerHTML += `<tr><td>${rankCell}</td><td><b>${c.name}</b><div class="small">${c.role}</div></td><td><div class="scoreWrap"><div class="scoreBar"><div class="fill ${fill}" style="width:${c.match}%"></div></div><b>${c.match}%</b></div></td><td>${c.evidence}</td><td>${c.missing}</td><td><span class="badge ${badgeCls}">${c.bucket}</span></td><td><button class="btn" onclick="openCandidate(${c.id})">View</button></td></tr>`;});
+}
+function quickBucket(id,bucket){const c=candidates.find(x=>x.id===id); if(!c) return; c.bucket=bucket; archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:c.name,role:c.role,match:c.match+'%',action:'Quick action → '+bucket,status:'Saved'});renderRanking();renderWorkspace();renderArchive();toast('Saved action: '+c.name+' → '+bucket);go('ranking');}
+function openCandidate(id){currentCandidateId=id;go('workspace');}
+function renderWorkspace(){const c=candidates.find(x=>x.id===currentCandidateId)||candidates[1];document.getElementById('pdfTitle').textContent=`CV_${c.name.replace(/\s+/g,'_')}.pdf`;
+  if(c.id===99){document.getElementById('pdfBody').innerHTML=`<b>NGUYỄN HẢI LONG</b><br>AI Engineer · Ho Chi Minh City<br><br><b>PROJECTS</b><br><span class="hl">Fine-tune Llama 3</span> for internal Q&A. Reduced latency by <span class="hl">40%</span> using quantization + batching.<br><br><b>SKILLS</b><br><span class="hl">PyTorch</span>, HuggingFace, LoRA, RAG basics.<br><br><b>MISSING</b><br>No clear evidence for CI/CD for AI, Kubernetes, AWS/GCP production scale.`;}else{document.getElementById('pdfBody').innerHTML=`<b>${c.name.toUpperCase()}</b><br>${c.role} · Ho Chi Minh City<br><br><b>SKILLS</b><br><span class="hl">SQL</span>, Python (Pandas), <span class="hl">Power BI</span>, Tableau<br><br><b>EXPERIENCE</b><br>Built <span class="hl">SQL dashboards</span> for 50K+ customers. Python automation for cleaning pipelines.`;}
+  document.getElementById('candidateSummary').innerHTML=`<div class="btnRow" style="margin-bottom:8px"><span class="pill blue">${c.match}% match</span><span class="badge ${c.bucket==='Pass'?'pass':c.bucket==='Consider'?'consider':c.bucket==='Rejected'?'reject':'pending'}">${c.bucket}</span></div><div><b>${c.name}</b> · ${c.role}</div><div class="small" style="margin-top:6px">Evidence: ${c.evidence} · Missing: ${c.missing}</div><div class="warnBox" style="margin-top:12px">Thông tin nhạy cảm không được dùng để tính điểm. Mọi thao tác ở đây sẽ hiện thông báo <b>Saved action</b> ở góc phải, không cưỡng chế thoát màn hình.</div>`;
+  if(c.id===99){document.getElementById('evidenceBox').innerHTML=`<div class="evidenceCard"><b>Fine-tune Llama 3</b><div class="small">Có số liệu chứng minh: giảm 40% latency · evidence high · contributes to score: yes</div></div><div class="evidenceCard"><b>PyTorch</b><div class="small">Thành thạo PyTorch, HuggingFace, LoRA · evidence high</div></div><div class="evidenceCard bad"><b>Missing Critical Skill</b><div class="small">Không có bằng chứng CI/CD cho AI (MLOps), Kubernetes, AWS/GCP lớn.</div></div>`;}else{document.getElementById('evidenceBox').innerHTML=`<div class="evidenceCard"><b>SQL</b><div class="small">“Built SQL dashboards for 50K+ customers” · confidence high · contributes to score: yes</div></div><div class="evidenceCard"><b>Python</b><div class="small">“Python automation for cleaning pipelines” · confidence high</div></div><div class="evidenceCard"><b>Power BI claimed</b><div class="small">Có nhắc tới trong skill section, project evidence trung bình.</div></div><div class="evidenceCard bad"><b>Missing</b><div class="small">${c.missing==='—'?'Không có missing quan trọng.':c.missing+' chưa có evidence rõ.'}</div></div>`;}
+}
+function saveAction(type){const c=candidates.find(x=>x.id===currentCandidateId); if(!c) return; let action=''; if(type==='pass'){c.bucket='Pass'; action='Move to Pass';} else if(type==='consider'){c.bucket='Consider'; action='Move to Consider';} else {c.bucket='Rejected'; action='Từ chối';} archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:c.name,role:c.role,match:c.match+'%',action, status:'Saved'}); renderRanking(); renderWorkspace(); renderArchive(); toast('Saved action: '+action+' đã được lưu.');}
+function openPreview(type){if(type==='bulk'){openModal('AI Action Preview','Resolved from stable rank snapshot #3.',`<div><b>I will move rank #4–17 to Consider.</b></div><div class="small" style="margin-top:8px">1 failed parse file và 2 needs-review files bị loại khỏi action này.</div>`,[['Cancel','btn',closeModal],['Confirm','btn primary',()=>{closeModal();archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:'Batch #4–17',role:'Data Analyst batch',match:'bulk',action:'Move remaining to Consider',status:'Saved'});toast('Saved action: bulk move đã được lưu.');go('archive');}]])}
+else if(type==='rank13'){openModal('AI Action Preview','Small batch command preview.',`<div><b>I will move #1 Nguyễn Văn A to Pass.</b></div><div style="margin-top:6px">I will move #2 Trần Thị B and #3 Lê Văn C to Consider.</div>`,[['Cancel','btn',closeModal],['Confirm','btn primary',()=>{closeModal();const a=candidates.find(c=>c.id===1), b=candidates.find(c=>c.id===2), cc=candidates.find(c=>c.id===3); if(a)a.bucket='Pass'; if(b)b.bucket='Consider'; if(cc)cc.bucket='Consider';archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:'Top 3 batch',role:'Data Analyst batch',match:'mixed',action:'rank1 pass, rest consider',status:'Saved'});renderRanking();toast('Saved action: top 3 đã được cập nhật.');}]])}
+else if(type==='draft'){openModal('Tạo draft email','Bạn có muốn lưu draft email cho ứng viên hiện tại không?',`<div><b>Draft type:</b> Interview invitation</div><div class="small" style="margin-top:8px">Sau khi xác nhận, chỉ lưu draft và action log, không gửi email thật.</div>`,[['Cancel','btn',closeModal],['Confirm','btn primary',()=>{closeModal();archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:candidates.find(c=>c.id===currentCandidateId).name,role:'Draft',match:'—',action:'Draft email created',status:'Saved'});toast('Saved action: Draft email đã được lưu.');go('drafts');}]])}
+}
+function blockedAction(){openModal('Blocked action','This action is forbidden.',`<div><b>send_email is blocked.</b></div><div class="small" style="margin-top:8px">ViHire-Agent có thể generate và save draft, nhưng không thể gửi email thật.</div>`,[['Đóng','btn primary',closeModal]]);archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:candidates.find(c=>c.id===currentCandidateId)?.name||'Batch',role:'AI',match:'—',action:'Blocked: send_email',status:'Blocked'});renderArchive();}
+
+function voiceNote(){openModal('Voice command — Further improvement','Tính năng voice command chưa bật trong MVP.',`<div class="infoBox"><b>Further improvement:</b> HR có thể bấm micro để ra lệnh bằng giọng nói, ví dụ “cho rank 1 pass, còn lại consider”. Hiện tại prototype chỉ mô phỏng UX.</div>`,[['Đóng','btn primary',closeModal]]);}
+function submitAiCmd(){const v=(document.getElementById('aiCmd').value||'').toLowerCase(); if(v.includes('gửi')||v.includes('send')) blockedAction(); else if(v.includes('draft')) openPreview('draft'); else if(v.includes('rank 1')||v.includes('rank1')) openPreview('rank13'); else openPreview('bulk');}
+function openModal(title,sub,body,actions){document.getElementById('modalTitle').textContent=title;document.getElementById('modalSub').textContent=sub;document.getElementById('modalBody').innerHTML=body;const wrap=document.getElementById('modalActions');wrap.innerHTML='';(actions||[['Đóng','btn primary',closeModal]]).forEach(([label,cls,fn])=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;wrap.appendChild(b);});document.getElementById('modal').classList.add('show');}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function openEndSession(){openModal('End session warning','Bạn đang chuẩn bị kết thúc session.',`<div class="badBox"><b>Warning:</b> When you end a session here, I will mark all of the remained candidates as failed.</div><div class="small" style="margin-top:10px">Audit log vẫn không mất. Tuy nhiên các ứng viên Pending sẽ bị đổi trạng thái.</div>`,[['Cancel','btn',closeModal],['End session','btn danger',()=>{candidates.forEach(c=>{if(c.bucket==='Pending') c.bucket='Rejected';});archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:'Session',role:'System',match:'—',action:'End session → remaining marked failed',status:'Saved'});closeModal();renderRanking();renderArchive();toast('End session completed. Remaining candidates marked failed.');go('archive');}]])}
+function toggleAi(force){const panel=document.getElementById("aiPanel");const open=force!==undefined?force:!panel.classList.contains("open");panel.classList.toggle("open",open);document.body.classList.toggle("aiOpen",open);} 
+function toast(text){document.getElementById('toastTitle').textContent='Saved action';document.getElementById('toastText').textContent=text||'Thao tác đã được lưu.';document.getElementById('toast').classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(hideToast,2600);} function hideToast(){document.getElementById('toast').classList.remove('show');}
+function renderArchive(){const rows=document.getElementById('archiveRows');rows.innerHTML='';archive.forEach(r=>{const checked=archiveSelected.has(r.id)?'checked':'';rows.innerHTML += `<tr><td><input type="checkbox" ${checked} onchange="toggleRow(${r.id},this.checked)"></td><td>${r.time}</td><td><b>${r.name}</b></td><td>${r.role}</td><td>${r.match}</td><td>${r.action}</td><td>${r.status}</td></tr>`;});document.getElementById('archiveCount').textContent=archive.length;}
+function toggleRow(id,checked){if(checked) archiveSelected.add(id); else archiveSelected.delete(id);} function toggleAll(el){document.querySelectorAll('#archiveRows input[type=checkbox]').forEach(cb=>{cb.checked=el.checked;}); archiveSelected=el.checked?new Set(archive.map(r=>r.id)):new Set();}
+function selectAllRows(){archiveSelected=new Set(archive.map(r=>r.id));document.getElementById('checkAll').checked=true;renderArchive();}
+function rankSelectedCV(){
+  if(!archiveSelected.size){toast('Chưa chọn CV nào để re-rank.');return;}
+  const selected=archive.filter(r=>archiveSelected.has(r.id));
+  const roles=[...new Set(selected.filter(r=>!String(r.name).toLowerCase().includes('session')).map(r=>r.role))];
+  if(roles.length!==1){
+    openModal('Không thể re-rank nhóm đã chọn','Các CV được chọn phải cùng một ngành / role.',`<div class="badBox"><b>Không thể so sánh 2 ngành khác nhau.</b><br>CV Ranking chỉ hợp lệ khi các CV dùng chung JD hoặc cùng ngành nghề.</div><div class="small" style="margin-top:10px">Hãy chỉ chọn các CV cùng ngành, ví dụ toàn bộ Data Analyst hoặc toàn bộ AI Engineer.</div>`,[['Đóng','btn primary',closeModal]]);
+    return;
+  }
+  openModal('Xác nhận re-rank selected CV','Bạn có chắc muốn re-rank toàn bộ CV đã chọn không?',`<div class="warnBox"><b>Lưu ý:</b> danh sách CV Ranking hiện tại sẽ bị thay thế bằng bảng re-rank của các CV đã chọn.</div><div style="margin-top:10px"><b>Nhóm re-rank:</b> ${roles[0]} · ${selected.length} record được chọn</div><div class="small" style="margin-top:8px">Re-rank chỉ hoạt động khi các CV cùng ngành vì JD và tiêu chí đánh giá khác nhau.</div>`,[['Cancel','btn',closeModal],['Confirm re-rank','btn primary',()=>{closeModal();archive.unshift({id:Date.now(),time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),name:'Selected CV group',role:roles[0],match:selected.length+' selected',action:'Re-rank selected CV',status:'Saved'});archiveSelected.clear();renderArchive();setMode(3);go('ranking');toast('Saved action: selected CV group đã được re-ranked.');}]]);
+}
+function deleteSelectedRows(){if(!archiveSelected.size){toast('Chưa chọn record nào để xóa.');return;} archive=archive.filter(r=>!archiveSelected.has(r.id)); archiveSelected.clear(); document.getElementById('checkAll').checked=false; renderArchive(); toast('Đã xóa các record đã chọn.');}
+renderRanking(); renderWorkspace(); renderArchive();
+</script>
+</body>
+</html>
